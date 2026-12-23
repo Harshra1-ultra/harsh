@@ -230,12 +230,77 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================
     const timelineSection = document.getElementById('timelineSection');
     const replayBtn = document.getElementById('metroReplayBtn');
+    const trackPath = document.getElementById('metroTrackPath');
+    const planeRunner = document.getElementById('metroPlaneRunner');
+
+    let planeRafId = null;
+    let planeCycleStart = null;
+
+    function startPlaneRunner(resetCycle = false) {
+        if (!trackPath || !planeRunner || typeof trackPath.getTotalLength !== 'function') return;
+
+        const totalLen = trackPath.getTotalLength();
+        const fadeInMs = 160;
+        const flightMs = 5680;
+        const fadeOutMs = 160;
+        const cycleMs = fadeInMs + flightMs + fadeOutMs;
+
+        if (resetCycle || planeCycleStart === null) {
+            planeCycleStart = performance.now();
+        }
+        if (planeRafId !== null) {
+            cancelAnimationFrame(planeRafId);
+        }
+
+        const step = (now) => {
+            const elapsed = (now - planeCycleStart) % cycleMs;
+            let dist = 0;
+            let opacity = 1;
+            let popScale = 1;
+
+            if (elapsed < fadeInMs) {
+                // Arrive at start point after teleport
+                dist = 0;
+                const p = elapsed / fadeInMs;
+                opacity = p;
+                popScale = 0.3 + 0.7 * p;
+            } else if (elapsed < fadeInMs + flightMs) {
+                // Fly along the full S-curve track
+                dist = ((elapsed - fadeInMs) / flightMs) * totalLen;
+            } else {
+                // Brief shrink & fade at end before teleporting back to start
+                dist = totalLen;
+                const p = 1 - (elapsed - fadeInMs - flightMs) / fadeOutMs;
+                opacity = p;
+                popScale = 0.3 + 0.7 * p;
+            }
+
+            const pt = trackPath.getPointAtLength(dist);
+            const delta = 2;
+            const p1 = trackPath.getPointAtLength(Math.max(0, dist - delta));
+            const p2 = trackPath.getPointAtLength(Math.min(totalLen, dist + delta));
+            const dx = p2.x - p1.x;
+            const dy = p2.y - p1.y;
+            const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
+            const flipY = dx < -0.05 ? -1 : 1;
+
+            planeRunner.style.left = `${(pt.x / 1000) * 100}%`;
+            planeRunner.style.top = `${(pt.y / 480) * 100}%`;
+            planeRunner.style.opacity = opacity.toFixed(3);
+            planeRunner.style.transform = `translate(-50%, -60%) rotate(${angleDeg.toFixed(2)}deg) scaleY(${flipY}) scale(${popScale.toFixed(3)})`;
+
+            planeRafId = requestAnimationFrame(step);
+        };
+
+        planeRafId = requestAnimationFrame(step);
+    }
 
     if (timelineSection) {
         const timelineObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     timelineSection.classList.add('is-animated');
+                    startPlaneRunner(true);
                     timelineObserver.unobserve(timelineSection);
                 }
             });
@@ -249,6 +314,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 void timelineSection.offsetWidth;
                 requestAnimationFrame(() => {
                     timelineSection.classList.add('is-animated');
+                    startPlaneRunner(true);
                 });
             });
         }

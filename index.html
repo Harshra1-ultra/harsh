@@ -331,22 +331,12 @@
                                 </defs>
 
                                 <!-- Base guide rail -->
-                                <path class="metro-track-bg" d="M 140 340 L 760 340 A 90 90 0 0 0 760 160 L 180 160" fill="none" stroke-width="12" stroke-linecap="round" />
+                                <path id="metroTrackPath" class="metro-track-bg" d="M 140 340 L 760 340 A 90 90 0 0 0 760 160 L 180 160" fill="none" stroke-width="12" stroke-linecap="round" />
 
                                 <!-- Colored Rail Segments -->
                                 <path class="metro-track-segment seg-purple" d="M 140 340 L 760 340" fill="none" stroke="#8b5cf6" stroke-width="7" stroke-linecap="round" />
                                 <path class="metro-track-segment seg-pink" d="M 760 340 A 90 90 0 0 0 760 160" fill="none" stroke="#ec4899" stroke-width="7" stroke-linecap="round" />
                                 <path class="metro-track-segment seg-teal" d="M 760 160 L 180 160" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" />
-
-                                <!-- Travelling Light Photon / Energy Particle -->
-                                <g class="metro-photon">
-                                    <circle r="7" fill="#ffffff" filter="url(#metro-glow)">
-                                        <animateMotion dur="6s" repeatCount="indefinite" path="M 140 340 L 760 340 A 90 90 0 0 0 760 160 L 180 160" />
-                                    </circle>
-                                    <circle r="3.5" fill="#38bdf8">
-                                        <animateMotion dur="6s" repeatCount="indefinite" path="M 140 340 L 760 340 A 90 90 0 0 0 760 160 L 180 160" />
-                                    </circle>
-                                </g>
 
                                 <!-- Station 1 Node: (220, 340) - B.E. -->
                                 <g class="metro-station-node st-1">
@@ -369,6 +359,9 @@
                                     <text x="250" y="164" font-family="'Font Awesome 6 Free', 'FontAwesome'" font-weight="900" font-size="10" fill="#10b981" text-anchor="middle">&#xf005;</text>
                                 </g>
                             </svg>
+
+                            <!-- Travelling Animated Paper Plane (replaces blue dot, teleports back to start) -->
+                            <img id="metroPlaneRunner" src="plane.gif" alt="" class="metro-plane-runner" aria-hidden="true" />
 
                             <!-- Overlaid Cards (CSS percentage positioning) -->
                             <div class="metro-cards-overlay">

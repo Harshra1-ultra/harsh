@@ -1046,6 +1046,23 @@ section {
     width: 100%;
     margin: 10px 0 20px;
 }
+.metro-plane-runner {
+    position: absolute;
+    left: 14%;
+    top: 70.8333%;
+    width: 6.2%;
+    height: auto;
+    transform-origin: 50% 60%;
+    transform: translate(-50%, -60%);
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.2));
+    will-change: left, top, transform, opacity;
+}
+body.dark-mode .metro-plane-runner {
+    filter: drop-shadow(0 3px 8px rgba(56, 189, 248, 0.25));
+}
 .metro-svg-canvas {
     width: 100%;
     height: auto;
